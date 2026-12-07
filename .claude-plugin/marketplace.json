@@ -1,0 +1,15 @@
+{
+  "name": "diagram-conformance-gates",
+  "description": "A Claude Code skill for spec-driven development: architecture, state, sequence and data-model diagrams that CI enforces.",
+  "owner": {
+    "name": "Karthikeyan",
+    "url": "https://github.com/karthik1210100"
+  },
+  "plugins": [
+    {
+      "name": "diagram-conformance-gates",
+      "source": "./",
+      "description": "Turn diagrams into contracts the build enforces, and keep humans and agents from drifting away from them."
+    }
+  ]
+}

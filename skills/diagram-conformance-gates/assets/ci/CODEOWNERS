@@ -1,0 +1,10 @@
+# Contracts, the gate and its baseline need the architecture owners' review.
+# Turn on "Require review from Code Owners" in branch protection, or these lines only request a review.
+# CODEOWNERS matches paths, not contents: keep contract documents in a known folder. ADJUST the team names.
+/docs/architecture/                    @your-org/architecture
+*.mmd                                  @your-org/architecture
+*.puml                                 @your-org/architecture
+/conformance-baseline.json             @your-org/architecture
+/tools/conformance/                    @your-org/architecture
+/.github/workflows/conformance.yml     @your-org/architecture
+/.github/CODEOWNERS                    @your-org/architecture

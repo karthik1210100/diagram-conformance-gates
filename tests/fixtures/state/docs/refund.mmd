@@ -1,0 +1,16 @@
+%% A refund needs a review before it is approved, and approval before it is paid.
+%% @contract
+%% @transitions src/refunds/machine.ts#transitions
+%% @field status
+%% @writers src/refunds/machine.ts
+stateDiagram-v2
+  [*] --> requested
+  requested --> under_review : assign reviewer
+  under_review --> check
+  state check <<choice>>
+  check --> approved : within limit
+  check --> rejected : over limit
+  approved --> paid : payout sent
+  note right of paid : terminal
+  paid --> [*]
+  rejected --> [*]

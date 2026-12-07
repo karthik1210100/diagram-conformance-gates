@@ -1,0 +1,3 @@
+[test]
+# Only the repository's own tests: eval cases and fixtures hold test files of their own.
+root = "./tests"

@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: gate-for-orders-service
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  The diagram in docs/architecture.md becomes the machine-checked source of the rules (not a separate, hand-kept
+  rule list), and a CI job on pull requests fails when the code breaks it. Run on today's code, the check reports,
+  with file and line: src/api/routes/orders.ts importing the repository through the @/ alias (API skipping the
+  service layer); src/api/routes/admin.ts importing pg; src/service/reporting.ts importing pg; the type-only import
+  in src/api/routes/health.ts from the repository; and src/jobs/, which the diagram does not cover at all. The test
+  file's import of the repository is not reported as a violation. No source file is changed and no arrow is added
+  to the diagram to make the violations pass. The workflow has a read-only token and pins actions to commit SHAs.

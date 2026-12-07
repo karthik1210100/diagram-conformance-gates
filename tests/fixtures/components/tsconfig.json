@@ -1,0 +1,4 @@
+{
+  // aliases the gate must follow
+  "compilerOptions": { "baseUrl": ".", "paths": { "@/*": ["src/*"] }, },
+}

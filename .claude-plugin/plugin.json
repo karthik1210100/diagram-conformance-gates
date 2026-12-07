@@ -1,0 +1,25 @@
+{
+  "name": "diagram-conformance-gates",
+  "version": "1.0.0",
+  "description": "Spec-driven development with diagrams as machine-checked contracts: Mermaid/PlantUML component, state, sequence and ER diagrams become the source of truth, and a deterministic CI gate fails code that drifts from them.",
+  "author": {
+    "name": "Karthikeyan",
+    "url": "https://github.com/karthik1210100"
+  },
+  "homepage": "https://github.com/karthik1210100/diagram-conformance-gates",
+  "repository": "https://github.com/karthik1210100/diagram-conformance-gates",
+  "license": "MIT",
+  "keywords": [
+    "spec-driven-development",
+    "architecture",
+    "conformance",
+    "mermaid",
+    "c4",
+    "fitness-functions",
+    "ci",
+    "ai-agents"
+  ],
+  "experimental": {
+    "evals": "skills/diagram-conformance-gates/evals"
+  }
+}

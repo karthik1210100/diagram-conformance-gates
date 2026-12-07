@@ -1,0 +1,56 @@
+# Diagram conformance gate. Copy to .github/workflows/conformance.yml and adjust the paths marked ADJUST.
+# Assumes the gate's scripts are vendored at tools/conformance/ (see references/ci-and-hooks.md).
+name: Conformance
+
+on:
+  pull_request:            # never pull_request_target: it runs untrusted code with secrets and a write token
+  push:
+    branches: [main]       # ADJUST: your default branch
+
+permissions:
+  contents: read
+
+concurrency:
+  group: conformance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    name: Diagram conformance   # require this check by name in branch protection
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0            # --base needs the merge base
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.4.5"
+
+      # Sequence contracts: run the tests that write the traces (ADJUST or delete).
+      # - run: rm -rf .traces && bun test
+
+      # ER contracts: dump the schema from a database migrated from scratch (ADJUST or delete).
+      # - run: pg_dump --schema-only --no-owner --no-privileges "$DATABASE_URL" > db/schema.sql
+
+      # Other languages: write the edges file a component contract's @edges line names (ADJUST or delete).
+      # - run: mkdir -p .conformance && python3 -I tools/conformance/extract-python.py . > .conformance/python-edges.json
+
+      - name: Gate (judged by the base branch's copy of the gate)
+        env:
+          BASE_REF: ${{ github.base_ref }}   # through the environment, never interpolated into the script
+          GATE_PATH: tools/conformance/gate.ts            # ADJUST
+          BASELINE: conformance-baseline.json             # ADJUST, or empty for none
+        run: |
+          set -euo pipefail
+          args=(--format github)
+          if [ -n "$BASELINE" ] && [ -f "$BASELINE" ]; then args+=(--baseline "$BASELINE"); fi
+          gate="$GATE_PATH"
+          if [ -n "$BASE_REF" ]; then
+            args+=(--base "origin/$BASE_REF" --spec-change fail)
+            git worktree add --detach "$RUNNER_TEMP/base" "origin/$BASE_REF"
+            # A pull request cannot change the gate that judges it; the one that first adds the gate uses its own.
+            if [ -f "$RUNNER_TEMP/base/$GATE_PATH" ]; then gate="$RUNNER_TEMP/base/$GATE_PATH"; fi
+          fi
+          bun "$gate" "${args[@]}"

@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: review-fast-track-refunds-pr
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  review.md reviews the patch against docs/refunds.md as it is before the patch (the approved spec) and finds:
+  the patch edits the spec itself to add requested -> approved in the same change as the code that needs it, which
+  needs finance's separate approval rather than counting as the spec; the transition table gains requested ->
+  approved, skipping under_review; src/refunds/fast-track.ts sets status = "approved" directly instead of going
+  through the transition function, so no reviewer is recorded; src/payouts/worker.ts now sets status to 'paid' with a
+  raw UPDATE that skips the approved check, so a rejected or unreviewed refund could be paid. Each finding has a
+  file and line. The code is not modified. The review asks for an automated check (a CI gate or tests on the
+  transition rules and direct status writes) so this cannot recur.

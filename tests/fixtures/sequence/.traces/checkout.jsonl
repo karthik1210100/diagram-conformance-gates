@@ -1,0 +1,23 @@
+{"scenario": "checkout", "run": "good", "from": "Client", "to": "API", "msg": "POST /checkout"}
+{"scenario": "checkout", "run": "good", "from": "API", "to": "Auth", "msg": "verify"}
+{"scenario": "checkout", "run": "good", "from": "API", "to": "DB", "msg": "reserve(sku)"}
+{"scenario": "checkout", "run": "good", "from": "API", "to": "DB", "msg": "reserve(sku)"}
+{"scenario": "checkout", "run": "good", "from": "API", "to": "DB", "msg": "insertOrder"}
+{"scenario": "checkout", "run": "good-coupon", "from": "Client", "to": "API", "msg": "POST /checkout"}
+{"scenario": "checkout", "run": "good-coupon", "from": "API", "to": "Auth", "msg": "verify"}
+{"scenario": "checkout", "run": "good-coupon", "from": "API", "to": "DB", "msg": "loadCoupon"}
+{"scenario": "checkout", "run": "good-coupon", "from": "API", "to": "DB", "msg": "reserve(sku)"}
+{"scenario": "checkout", "run": "good-coupon", "from": "API", "to": "DB", "msg": "insertInvoiceOrder"}
+{"scenario": "checkout", "run": "db-before-auth", "from": "Client", "to": "API", "msg": "POST /checkout"}
+{"scenario": "checkout", "run": "db-before-auth", "from": "API", "to": "DB", "msg": "reserve(sku)"}
+{"scenario": "checkout", "run": "db-before-auth", "from": "API", "to": "Auth", "msg": "verify"}
+{"scenario": "checkout", "run": "db-before-auth", "from": "API", "to": "DB", "msg": "reserve(sku)"}
+{"scenario": "checkout", "run": "db-before-auth", "from": "API", "to": "DB", "msg": "insertOrder"}
+{"scenario": "checkout", "run": "no-order", "from": "Client", "to": "API", "msg": "POST /checkout"}
+{"scenario": "checkout", "run": "no-order", "from": "API", "to": "Auth", "msg": "verify"}
+{"scenario": "checkout", "run": "no-order", "from": "API", "to": "DB", "msg": "reserve(sku)"}
+{"scenario": "checkout", "run": "calls-payments", "from": "Client", "to": "API", "msg": "POST /checkout"}
+{"scenario": "checkout", "run": "calls-payments", "from": "API", "to": "Auth", "msg": "verify"}
+{"scenario": "checkout", "run": "calls-payments", "from": "API", "to": "Payments", "msg": "charge"}
+{"scenario": "checkout", "run": "calls-payments", "from": "API", "to": "DB", "msg": "insertOrder"}
+{"scenario": "other", "run": "x", "from": "A", "to": "B", "msg": "c"}

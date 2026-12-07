@@ -1,0 +1,45 @@
+name: Conformance
+
+on:
+  pull_request:            # never pull_request_target: it runs untrusted code with secrets and a write token
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: conformance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    name: Diagram conformance   # require this check by name in branch protection
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0            # --base needs the merge base
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.4.5"
+
+      - name: Gate (judged by the base branch's copy of the gate)
+        env:
+          BASE_REF: ${{ github.base_ref }}   # through the environment, never interpolated into the script
+          GATE_PATH: tools/conformance/gate.ts
+          BASELINE: ""
+        run: |
+          set -euo pipefail
+          args=(--format github)
+          if [ -n "$BASELINE" ] && [ -f "$BASELINE" ]; then args+=(--baseline "$BASELINE"); fi
+          gate="$GATE_PATH"
+          if [ -n "$BASE_REF" ]; then
+            args+=(--base "origin/$BASE_REF" --spec-change fail)
+            git worktree add --detach "$RUNNER_TEMP/base" "origin/$BASE_REF"
+            # A pull request cannot change the gate that judges it; the one that first adds the gate uses its own.
+            if [ -f "$RUNNER_TEMP/base/$GATE_PATH" ]; then gate="$RUNNER_TEMP/base/$GATE_PATH"; fi
+          fi
+          bun "$gate" "${args[@]}"
