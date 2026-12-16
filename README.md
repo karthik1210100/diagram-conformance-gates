@@ -115,11 +115,28 @@ users table"*. To be sure the skill is used, say *"use the diagram-conformance-g
 
 ```bash
 G=skills/diagram-conformance-gates/scripts/gate.ts
-bun $G                                     # exit 0 conforms · 1 violations · 2 a contract is wrong
-bun $G --as-built                          # draw the code's real component graph, to adopt it on old code
-bun $G --write-baseline conformance-baseline.json   # known violations; then --baseline fails only new ones
-bun $G --base origin/main --only-changed   # the fast loop for agents and pre-commit hooks
-bun $G --format github --base origin/$BASE --spec-change fail   # in CI: annotations, and no contract edits riding along
+bun "$G"
+```
+
+Run from the root of the repository you want to check. The path above assumes the skill is
+in that checkout. If it lives elsewhere, set `G` to the absolute path of its `gate.ts` file.
+
+| Exit | What to check next |
+| --- | --- |
+| `0` | The checked code conforms to the loaded contracts. Check that the intended components are covered. |
+| `1` | Inspect the reported violations. Fix new drift before considering a baseline. |
+| `2` | Correct the contract and rerun the gate before interpreting violations. |
+
+These commands are separate options. Only write a baseline after reviewing the existing
+violations. The comparison examples assume the target branch is `main` and `origin/main`
+is present locally. Change `BASE` to match the pull request target.
+
+```bash
+BASE=main
+bun "$G" --as-built                          # draw the code's real component graph, to adopt it on old code
+bun "$G" --write-baseline conformance-baseline.json   # known violations; then --baseline fails only new ones
+bun "$G" --base "origin/$BASE" --only-changed   # the fast loop for agents and pre-commit hooks
+bun "$G" --format github --base "origin/$BASE" --spec-change fail   # in CI: annotations, and no contract edits riding along
 ```
 
 For CI, vendor `scripts/` into the repository (for example `tools/conformance/`) and copy
